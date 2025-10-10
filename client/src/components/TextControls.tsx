@@ -17,14 +17,17 @@ interface TextControlsProps {
 }
 
 const presetColors = [
-  { name: 'Purple', value: 'hsl(280 80% 65%' },
-  { name: 'Blue', value: 'hsl(220 80% 65%' },
-  { name: 'Cyan', value: 'hsl(180 80% 65%' },
-  { name: 'Green', value: 'hsl(150 80% 65%' },
-  { name: 'Pink', value: 'hsl(320 80% 65%' },
-  { name: 'Orange', value: 'hsl(30 80% 65%' },
-  { name: 'Red', value: 'hsl(0 80% 65%' },
-  { name: 'Yellow', value: 'hsl(55 80% 65%' },
+  { name: 'Blue', value: '#1434CB' },
+  { name: 'White', value: '#FFFFFF' },
+  { name: 'Yellow', value: '#FCC015' },
+  { name: 'Light Blue', value: '#C7EDFF' },
+  { name: 'Light Green', value: '#D6F2C4' },
+  { name: 'Cream', value: '#FFEF99' },
+  { name: 'Pink', value: '#FFB0D4' },
+  { name: 'Sky Blue', value: '#2B94F5' },
+  { name: 'Green', value: '#40996B' },
+  { name: 'Orange', value: '#F7A105' },
+  { name: 'Red', value: '#D65168' },
 ];
 
 export default function TextControls({ 
@@ -82,10 +85,10 @@ export default function TextControls({
           {presetColors.map((preset) => (
             <button
               key={preset.name}
-              data-testid={`button-color-${preset.name.toLowerCase()}`}
+              data-testid={`button-color-${preset.name.toLowerCase().replace(' ', '-')}`}
               onClick={() => onColorChange(preset.value)}
               className="h-10 rounded-md border border-white/20 hover-elevate active-elevate-2 transition-all"
-              style={{ backgroundColor: `${preset.value})` }}
+              style={{ backgroundColor: preset.value }}
               title={preset.name}
             >
               {color === preset.value && (

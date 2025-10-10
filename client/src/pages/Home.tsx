@@ -7,7 +7,7 @@ export default function Home() {
   const [text, setText] = useState('Infinity Mirror');
   const [animate, setAnimate] = useState(false);
   const [animationSpeed, setAnimationSpeed] = useState(1);
-  const [color, setColor] = useState('hsl(280 80% 65%');
+  const [color, setColor] = useState('#1434CB');
 
   return (
     <div className="min-h-screen bg-background flex flex-col">

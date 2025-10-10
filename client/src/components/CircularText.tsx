@@ -17,7 +17,7 @@ export default function CircularText({
   opacity, 
   rotation = 0, 
   mirrored = false,
-  color = 'hsl(280 80% 65%)'
+  color = '#1434CB'
 }: CircularTextProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -65,7 +65,8 @@ export default function CircularText({
     const angleStep = totalAngle / fullText.length;
 
     ctx.font = `500 ${fontSize}px 'JetBrains Mono', 'Fira Code', monospace`;
-    ctx.fillStyle = `${color} / ${opacity})`;
+    ctx.fillStyle = color;
+    ctx.globalAlpha = opacity;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 

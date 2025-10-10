@@ -7,7 +7,7 @@ export default function InfinityMirrorExample() {
         text="Infinity" 
         animate={true} 
         animationSpeed={1}
-        color="hsl(180 80% 65%"
+        color="#2B94F5"
       />
     </div>
   );

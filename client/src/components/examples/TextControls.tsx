@@ -5,7 +5,7 @@ export default function TextControlsExample() {
   const [text, setText] = useState('Hello World');
   const [animate, setAnimate] = useState(true);
   const [animationSpeed, setAnimationSpeed] = useState(1);
-  const [color, setColor] = useState('hsl(280 80% 65%');
+  const [color, setColor] = useState('#1434CB');
 
   return (
     <div className="w-full min-h-[500px] bg-background p-8 flex items-center justify-center">

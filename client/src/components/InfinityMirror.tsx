@@ -12,7 +12,7 @@ export default function InfinityMirror({
   text, 
   animate = false, 
   animationSpeed = 1,
-  color = 'hsl(280 80% 65%)'
+  color = '#1434CB'
 }: InfinityMirrorProps) {
   const [rotation, setRotation] = useState(0);
 
