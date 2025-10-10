@@ -62,58 +62,78 @@ export default function CircularText({
     // Clamp between 1 and 6 repetitions
     const repetitions = Math.max(1, Math.min(6, maxRepetitions));
     
-    // Create array of text segments with spacing
-    const segments: string[] = [];
-    for (let i = 0; i < repetitions; i++) {
-      segments.push(text);
-      if (i < repetitions - 1) {
-        segments.push('  '); // Add spacing between repetitions
-      }
-    }
-    const fullText = segments.join('');
-    
     // Measure each character's width for proper spacing
     const charWidths: number[] = [];
-    let totalWidth = 0;
-    for (let i = 0; i < fullText.length; i++) {
-      const charWidth = ctx.measureText(fullText[i]).width;
+    for (let i = 0; i < text.length; i++) {
+      const charWidth = ctx.measureText(text[i]).width;
       charWidths.push(charWidth);
-      totalWidth += charWidth;
     }
     
     // Add letter spacing
     const letterSpacing = fontSize * 0.05;
-    totalWidth += letterSpacing * (fullText.length - 1);
+    
+    // Calculate total text width with letter spacing
+    let singleTextWidth = 0;
+    for (let i = 0; i < charWidths.length; i++) {
+      singleTextWidth += charWidths[i];
+      if (i < charWidths.length - 1) {
+        singleTextWidth += letterSpacing;
+      }
+    }
+    
+    // Calculate total width needed for all text instances
+    const totalTextWidth = singleTextWidth * repetitions;
+    
+    // Calculate remaining space and divide equally between instances
+    const remainingSpace = circumference - totalTextWidth;
+    const gapWidth = remainingSpace / repetitions;
     
     ctx.fillStyle = color;
     ctx.globalAlpha = opacity;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    // Calculate cumulative positions for proper kerning
+    // Render text with uniform spacing between instances
     let currentAngle = 0;
-    for (let i = 0; i < fullText.length; i++) {
-      const char = fullText[i];
-      const charWidth = charWidths[i];
+    
+    for (let rep = 0; rep < repetitions; rep++) {
+      // Add half the gap at the start of each instance
+      const gapAngle = gapWidth / circumference * Math.PI * 2;
+      currentAngle += gapAngle / 2;
       
-      // Calculate angle based on character width
-      const charAngle = (charWidth + letterSpacing) / circumference * Math.PI * 2;
-      currentAngle += charAngle / 2;
-      
-      const angle = currentAngle + rotation;
-      const x = centerX + radius * Math.cos(angle - Math.PI / 2);
-      const y = centerY + radius * Math.sin(angle - Math.PI / 2);
+      // Render each character in this instance
+      for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        const charWidth = charWidths[i];
+        
+        // Calculate angle based on character width
+        const charAngle = charWidth / circumference * Math.PI * 2;
+        currentAngle += charAngle / 2;
+        
+        const angle = currentAngle + rotation;
+        const x = centerX + radius * Math.cos(angle - Math.PI / 2);
+        const y = centerY + radius * Math.sin(angle - Math.PI / 2);
 
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(angle);
-      if (mirrored) {
-        ctx.scale(1, -1);
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        if (mirrored) {
+          ctx.scale(1, -1);
+        }
+        ctx.fillText(char, 0, 0);
+        ctx.restore();
+        
+        currentAngle += charAngle / 2;
+        
+        // Add letter spacing between characters (except after the last character)
+        if (i < text.length - 1) {
+          const spacingAngle = letterSpacing / circumference * Math.PI * 2;
+          currentAngle += spacingAngle;
+        }
       }
-      ctx.fillText(char, 0, 0);
-      ctx.restore();
       
-      currentAngle += charAngle / 2;
+      // Add half the gap at the end of each instance
+      currentAngle += gapAngle / 2;
     }
   }, [text, radius, fontSize, opacity, rotation, mirrored, color]);
 
