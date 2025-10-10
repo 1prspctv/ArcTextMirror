@@ -28,10 +28,10 @@ export default function InfinityMirror({
 
   const circles = [
     { radius: 200, fontSize: 48, opacity: 1 },
-    { radius: 150, fontSize: 36, opacity: 0.85 },
-    { radius: 110, fontSize: 28, opacity: 0.7 },
-    { radius: 75, fontSize: 20, opacity: 0.55 },
-    { radius: 50, fontSize: 14, opacity: 0.4 },
+    { radius: 160, fontSize: 38, opacity: 0.85 },
+    { radius: 125, fontSize: 30, opacity: 0.7 },
+    { radius: 95, fontSize: 23, opacity: 0.55 },
+    { radius: 70, fontSize: 17, opacity: 0.4 },
   ];
 
   return (

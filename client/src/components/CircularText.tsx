@@ -49,17 +49,14 @@ export default function CircularText({
     const totalAngle = Math.PI * 2;
     const angleStep = totalAngle / fullText.length;
 
-    ctx.font = `500 ${fontSize}px 'DM Sans', 'Inter', sans-serif`;
+    ctx.font = `500 ${fontSize}px 'JetBrains Mono', 'Fira Code', monospace`;
     ctx.fillStyle = `${color} / ${opacity})`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.letterSpacing = '0.02em';
-
-    const direction = mirrored ? -1 : 1;
 
     for (let i = 0; i < fullText.length; i++) {
       const char = fullText[i];
-      const angle = i * angleStep * direction + rotation;
+      const angle = i * angleStep + rotation;
       
       const x = centerX + radius * Math.cos(angle - Math.PI / 2);
       const y = centerY + radius * Math.sin(angle - Math.PI / 2);
@@ -68,7 +65,7 @@ export default function CircularText({
       ctx.translate(x, y);
       ctx.rotate(angle);
       if (mirrored) {
-        ctx.scale(-1, 1);
+        ctx.scale(1, -1);
       }
       ctx.fillText(char, 0, 0);
       ctx.restore();
