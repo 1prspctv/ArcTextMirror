@@ -44,7 +44,7 @@ export default function InfinityMirror({
             radius={circle.radius}
             fontSize={circle.fontSize}
             opacity={circle.opacity}
-            rotation={rotation * (1 + index * 0.1)}
+            rotation={rotation}
             mirrored={index % 2 === 1}
             color={color}
           />
