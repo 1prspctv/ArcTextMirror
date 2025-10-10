@@ -64,7 +64,7 @@ export default function CircularText({
     const totalAngle = Math.PI * 2;
     const angleStep = totalAngle / fullText.length;
 
-    ctx.font = `500 ${fontSize}px 'JetBrains Mono', 'Fira Code', monospace`;
+    ctx.font = `600 ${fontSize}px 'Open Sans', sans-serif`;
     ctx.fillStyle = color;
     ctx.globalAlpha = opacity;
     ctx.textAlign = 'center';
