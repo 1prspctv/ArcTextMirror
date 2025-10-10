@@ -44,15 +44,17 @@ export default function CircularText({
 
     if (!text) return;
 
-    // Calculate how many characters can fit around the circle
-    // Each character takes up roughly fontSize * 0.6 width in monospace
-    const charWidth = fontSize * 0.6;
-    const circumference = 2 * Math.PI * radius;
+    // Set font first to measure text accurately
+    ctx.font = `600 ${fontSize}px 'Open Sans', sans-serif`;
     
-    // Add spacing between text instances (3 spaces worth)
-    const spacingWidth = fontSize * 0.6 * 3;
-    const textWithSpacing = text + '   ';
-    const fullTextWidth = (text.length + 3) * charWidth;
+    // Measure the actual width of the text with proper kerning
+    const textMetrics = ctx.measureText(text);
+    const textWidth = textMetrics.width;
+    
+    // Calculate circumference and spacing
+    const circumference = 2 * Math.PI * radius;
+    const spacingWidth = fontSize * 1.5; // Space between repetitions
+    const fullTextWidth = textWidth + spacingWidth;
     
     // Calculate how many times we can fit the text around the circle
     const maxRepetitions = Math.floor(circumference / fullTextWidth);
@@ -60,20 +62,45 @@ export default function CircularText({
     // Clamp between 1 and 6 repetitions
     const repetitions = Math.max(1, Math.min(6, maxRepetitions));
     
-    const fullText = textWithSpacing.repeat(repetitions);
-    const totalAngle = Math.PI * 2;
-    const angleStep = totalAngle / fullText.length;
-
-    ctx.font = `600 ${fontSize}px 'Open Sans', sans-serif`;
+    // Create array of text segments with spacing
+    const segments: string[] = [];
+    for (let i = 0; i < repetitions; i++) {
+      segments.push(text);
+      if (i < repetitions - 1) {
+        segments.push('  '); // Add spacing between repetitions
+      }
+    }
+    const fullText = segments.join('');
+    
+    // Measure each character's width for proper spacing
+    const charWidths: number[] = [];
+    let totalWidth = 0;
+    for (let i = 0; i < fullText.length; i++) {
+      const charWidth = ctx.measureText(fullText[i]).width;
+      charWidths.push(charWidth);
+      totalWidth += charWidth;
+    }
+    
+    // Add letter spacing
+    const letterSpacing = fontSize * 0.05;
+    totalWidth += letterSpacing * (fullText.length - 1);
+    
     ctx.fillStyle = color;
     ctx.globalAlpha = opacity;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
+    // Calculate cumulative positions for proper kerning
+    let currentAngle = 0;
     for (let i = 0; i < fullText.length; i++) {
       const char = fullText[i];
-      const angle = i * angleStep + rotation;
+      const charWidth = charWidths[i];
       
+      // Calculate angle based on character width
+      const charAngle = (charWidth + letterSpacing) / circumference * Math.PI * 2;
+      currentAngle += charAngle / 2;
+      
+      const angle = currentAngle + rotation;
       const x = centerX + radius * Math.cos(angle - Math.PI / 2);
       const y = centerY + radius * Math.sin(angle - Math.PI / 2);
 
@@ -85,6 +112,8 @@ export default function CircularText({
       }
       ctx.fillText(char, 0, 0);
       ctx.restore();
+      
+      currentAngle += charAngle / 2;
     }
   }, [text, radius, fontSize, opacity, rotation, mirrored, color]);
 
