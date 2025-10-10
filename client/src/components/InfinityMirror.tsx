@@ -4,20 +4,27 @@ import CircularText from './CircularText';
 interface InfinityMirrorProps {
   text: string;
   animate?: boolean;
+  animationSpeed?: number;
+  color?: string;
 }
 
-export default function InfinityMirror({ text, animate = false }: InfinityMirrorProps) {
+export default function InfinityMirror({ 
+  text, 
+  animate = false, 
+  animationSpeed = 1,
+  color = 'hsl(280 80% 65%)'
+}: InfinityMirrorProps) {
   const [rotation, setRotation] = useState(0);
 
   useEffect(() => {
     if (!animate) return;
 
     const interval = setInterval(() => {
-      setRotation((prev) => (prev + 0.01) % (Math.PI * 2));
+      setRotation((prev) => (prev + 0.01 * animationSpeed) % (Math.PI * 2));
     }, 16);
 
     return () => clearInterval(interval);
-  }, [animate]);
+  }, [animate, animationSpeed]);
 
   const circles = [
     { radius: 200, fontSize: 48, opacity: 1 },
@@ -38,6 +45,8 @@ export default function InfinityMirror({ text, animate = false }: InfinityMirror
             fontSize={circle.fontSize}
             opacity={circle.opacity}
             rotation={rotation * (1 + index * 0.1)}
+            mirrored={index % 2 === 1}
+            color={color}
           />
         ))
       ) : (

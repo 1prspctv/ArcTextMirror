@@ -6,6 +6,8 @@ import ThemeToggle from '@/components/ThemeToggle';
 export default function Home() {
   const [text, setText] = useState('Infinity Mirror');
   const [animate, setAnimate] = useState(false);
+  const [animationSpeed, setAnimationSpeed] = useState(1);
+  const [color, setColor] = useState('hsl(280 80% 65%');
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -23,12 +25,21 @@ export default function Home() {
             onTextChange={setText}
             animate={animate}
             onAnimateChange={setAnimate}
+            animationSpeed={animationSpeed}
+            onAnimationSpeedChange={setAnimationSpeed}
+            color={color}
+            onColorChange={setColor}
           />
         </aside>
 
         <main className="flex-1 p-6 lg:p-8 flex items-center justify-center">
           <div className="w-full max-w-3xl rounded-2xl border border-white/10 bg-card overflow-hidden">
-            <InfinityMirror text={text} animate={animate} />
+            <InfinityMirror 
+              text={text} 
+              animate={animate} 
+              animationSpeed={animationSpeed}
+              color={color}
+            />
           </div>
         </main>
       </div>

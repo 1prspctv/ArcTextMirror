@@ -6,9 +6,19 @@ interface CircularTextProps {
   fontSize: number;
   opacity: number;
   rotation?: number;
+  mirrored?: boolean;
+  color?: string;
 }
 
-export default function CircularText({ text, radius, fontSize, opacity, rotation = 0 }: CircularTextProps) {
+export default function CircularText({ 
+  text, 
+  radius, 
+  fontSize, 
+  opacity, 
+  rotation = 0, 
+  mirrored = false,
+  color = 'hsl(280 80% 65%)'
+}: CircularTextProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -35,18 +45,21 @@ export default function CircularText({ text, radius, fontSize, opacity, rotation
     if (!text) return;
 
     const repetitions = Math.max(3, Math.min(4, Math.ceil(60 / text.length)));
-    const fullText = (text + ' ').repeat(repetitions);
+    const fullText = (text + '  ').repeat(repetitions);
     const totalAngle = Math.PI * 2;
     const angleStep = totalAngle / fullText.length;
 
-    ctx.font = `500 ${fontSize}px Inter, sans-serif`;
-    ctx.fillStyle = `hsl(280 80% 65% / ${opacity})`;
+    ctx.font = `500 ${fontSize}px 'DM Sans', 'Inter', sans-serif`;
+    ctx.fillStyle = `${color} / ${opacity})`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    ctx.letterSpacing = '0.02em';
+
+    const direction = mirrored ? -1 : 1;
 
     for (let i = 0; i < fullText.length; i++) {
       const char = fullText[i];
-      const angle = i * angleStep + rotation;
+      const angle = i * angleStep * direction + rotation;
       
       const x = centerX + radius * Math.cos(angle - Math.PI / 2);
       const y = centerY + radius * Math.sin(angle - Math.PI / 2);
@@ -54,10 +67,13 @@ export default function CircularText({ text, radius, fontSize, opacity, rotation
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(angle);
+      if (mirrored) {
+        ctx.scale(-1, 1);
+      }
       ctx.fillText(char, 0, 0);
       ctx.restore();
     }
-  }, [text, radius, fontSize, opacity, rotation]);
+  }, [text, radius, fontSize, opacity, rotation, mirrored, color]);
 
   const size = (radius + fontSize) * 2;
 
