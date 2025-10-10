@@ -44,8 +44,23 @@ export default function CircularText({
 
     if (!text) return;
 
-    const repetitions = Math.max(3, Math.min(4, Math.ceil(60 / text.length)));
-    const fullText = (text + '  ').repeat(repetitions);
+    // Calculate how many characters can fit around the circle
+    // Each character takes up roughly fontSize * 0.6 width in monospace
+    const charWidth = fontSize * 0.6;
+    const circumference = 2 * Math.PI * radius;
+    
+    // Add spacing between text instances (3 spaces worth)
+    const spacingWidth = fontSize * 0.6 * 3;
+    const textWithSpacing = text + '   ';
+    const fullTextWidth = (text.length + 3) * charWidth;
+    
+    // Calculate how many times we can fit the text around the circle
+    const maxRepetitions = Math.floor(circumference / fullTextWidth);
+    
+    // Clamp between 1 and 6 repetitions
+    const repetitions = Math.max(1, Math.min(6, maxRepetitions));
+    
+    const fullText = textWithSpacing.repeat(repetitions);
     const totalAngle = Math.PI * 2;
     const angleStep = totalAngle / fullText.length;
 
