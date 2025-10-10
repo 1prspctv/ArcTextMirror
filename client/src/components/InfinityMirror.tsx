@@ -1,0 +1,50 @@
+import { useState, useEffect } from 'react';
+import CircularText from './CircularText';
+
+interface InfinityMirrorProps {
+  text: string;
+  animate?: boolean;
+}
+
+export default function InfinityMirror({ text, animate = false }: InfinityMirrorProps) {
+  const [rotation, setRotation] = useState(0);
+
+  useEffect(() => {
+    if (!animate) return;
+
+    const interval = setInterval(() => {
+      setRotation((prev) => (prev + 0.01) % (Math.PI * 2));
+    }, 16);
+
+    return () => clearInterval(interval);
+  }, [animate]);
+
+  const circles = [
+    { radius: 200, fontSize: 48, opacity: 1 },
+    { radius: 150, fontSize: 36, opacity: 0.85 },
+    { radius: 110, fontSize: 28, opacity: 0.7 },
+    { radius: 75, fontSize: 20, opacity: 0.55 },
+    { radius: 50, fontSize: 14, opacity: 0.4 },
+  ];
+
+  return (
+    <div className="relative w-full h-full min-h-[500px] flex items-center justify-center">
+      {text ? (
+        circles.map((circle, index) => (
+          <CircularText
+            key={index}
+            text={text}
+            radius={circle.radius}
+            fontSize={circle.fontSize}
+            opacity={circle.opacity}
+            rotation={rotation * (1 + index * 0.1)}
+          />
+        ))
+      ) : (
+        <p className="text-muted-foreground text-lg" data-testid="text-placeholder">
+          Start typing to create your infinity mirror...
+        </p>
+      )}
+    </div>
+  );
+}
