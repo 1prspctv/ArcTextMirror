@@ -55,9 +55,9 @@ export default function CircularText({
     
     // Calculate circumference and spacing
     const circumference = 2 * Math.PI * radius;
-    // Space between repetitions - approximately one character width
+    // Space between repetitions - smaller gap (about half a character width)
     const avgCharWidth = textWidth / text.length;
-    const spacingWidth = avgCharWidth;
+    const spacingWidth = avgCharWidth * 0.5;
     const fullTextWidth = textWidth + spacingWidth;
     
     // Calculate how many times we can fit the text around the circle
