@@ -29,13 +29,15 @@ export default function InfinityMirror({
   }, [animate, animationSpeed]);
 
   const circles = [
-    { radius: 200, fontSize: 48, opacity: 1 },
-    { radius: 160, fontSize: 38, opacity: 0.85 },
-    { radius: 125, fontSize: 30, opacity: 0.7 },
-    { radius: 95, fontSize: 23, opacity: 0.55 },
-    { radius: 70, fontSize: 17, opacity: 0.4 },
-    { radius: 50, fontSize: 13, opacity: 0.3 },
-    { radius: 35, fontSize: 10, opacity: 0.2 },
+    { radius: 200, fontSize: 36, opacity: 1 },
+    { radius: 165, fontSize: 30, opacity: 0.9 },
+    { radius: 135, fontSize: 25, opacity: 0.8 },
+    { radius: 110, fontSize: 21, opacity: 0.7 },
+    { radius: 88, fontSize: 17, opacity: 0.6 },
+    { radius: 70, fontSize: 14, opacity: 0.5 },
+    { radius: 55, fontSize: 12, opacity: 0.4 },
+    { radius: 42, fontSize: 10, opacity: 0.3 },
+    { radius: 31, fontSize: 8, opacity: 0.2 },
   ];
 
   return (
