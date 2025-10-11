@@ -36,39 +36,8 @@ export default function InfinityMirror({
     { radius: 35, fontSize: 10, opacity: 0.2 },
   ];
 
-  // Calculate separator line positions (midpoints between circles)
-  const separatorLines = [];
-  for (let i = 0; i < circles.length - 1; i++) {
-    const radius = (circles[i].radius + circles[i + 1].radius) / 2;
-    separatorLines.push(radius);
-  }
-
-  const maxRadius = circles[0].radius + circles[0].fontSize;
-
   return (
     <div className="relative w-full h-full min-h-[500px] flex items-center justify-center">
-      {/* SVG for separator circles */}
-      <svg 
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
-        width={maxRadius * 2}
-        height={maxRadius * 2}
-        style={{ pointerEvents: 'none' }}
-      >
-        {separatorLines.map((radius, index) => (
-          <circle
-            key={index}
-            cx={maxRadius}
-            cy={maxRadius}
-            r={radius}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="0.5"
-            opacity="0.3"
-            className="text-foreground"
-          />
-        ))}
-      </svg>
-
       {text ? (
         circles.map((circle, index) => (
           <CircularText
