@@ -9,6 +9,7 @@ interface CircularTextProps {
   mirrored?: boolean;
   color?: string;
   secondaryColor?: string;
+  repetitions?: number;
 }
 
 export default function CircularText({ 
@@ -19,7 +20,8 @@ export default function CircularText({
   rotation = 0, 
   mirrored = false,
   color = '#1434CB',
-  secondaryColor = '#FFFFFF'
+  secondaryColor = '#FFFFFF',
+  repetitions: forcedRepetitions
 }: CircularTextProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -49,47 +51,61 @@ export default function CircularText({
     // Start with the desired font size
     let adjustedFontSize = fontSize;
     let textWidth = 0;
-    let repetitions = 4;
+    let repetitions = forcedRepetitions || 4;
     let spacingWidth = 0;
     
     // Calculate circumference
     const circumference = 2 * Math.PI * radius;
     
-    // Iteratively reduce font size if text would overlap
-    for (let attempt = 0; attempt < 10; attempt++) {
-      // Set font to measure text accurately
-      ctx.font = `600 ${adjustedFontSize}px 'Open Sans', sans-serif`;
-      
-      // Measure the actual width of the text with proper kerning
-      const textMetrics = ctx.measureText(text);
-      textWidth = textMetrics.width;
-      
-      // Space between repetitions - smaller gap (about half a character width)
-      const avgCharWidth = textWidth / text.length;
-      spacingWidth = avgCharWidth * 0.5;
-      const fullTextWidth = textWidth + spacingWidth;
-      
-      // Calculate how many times we can fit the text around the circle
-      const maxRepetitions = Math.floor(circumference / fullTextWidth);
-      
-      // Force to even number between 4 and 6
-      repetitions = Math.max(4, Math.min(6, maxRepetitions));
-      if (repetitions % 2 !== 0) {
-        repetitions = Math.max(4, repetitions - 1);
+    // If repetitions is forced (for alignment), just calculate the adjusted font size
+    if (forcedRepetitions) {
+      // Iteratively reduce font size if text would overlap with forced repetitions
+      for (let attempt = 0; attempt < 10; attempt++) {
+        ctx.font = `600 ${adjustedFontSize}px 'Open Sans', sans-serif`;
+        const textMetrics = ctx.measureText(text);
+        textWidth = textMetrics.width;
+        
+        const avgCharWidth = textWidth / text.length;
+        spacingWidth = avgCharWidth * 0.5;
+        
+        const totalTextWidth = repetitions * textWidth;
+        const totalGapWidth = repetitions * spacingWidth;
+        const totalRequired = totalTextWidth + totalGapWidth;
+        
+        if (totalRequired <= circumference) {
+          break;
+        }
+        
+        adjustedFontSize *= 0.9;
       }
-      
-      // Check if text fits without overlap
-      const totalTextWidth = repetitions * textWidth;
-      const totalGapWidth = repetitions * spacingWidth;
-      const totalRequired = totalTextWidth + totalGapWidth;
-      
-      // If it fits, we're done
-      if (totalRequired <= circumference) {
-        break;
+    } else {
+      // Calculate repetitions and font size
+      for (let attempt = 0; attempt < 10; attempt++) {
+        ctx.font = `600 ${adjustedFontSize}px 'Open Sans', sans-serif`;
+        const textMetrics = ctx.measureText(text);
+        textWidth = textMetrics.width;
+        
+        const avgCharWidth = textWidth / text.length;
+        spacingWidth = avgCharWidth * 0.5;
+        const fullTextWidth = textWidth + spacingWidth;
+        
+        const maxRepetitions = Math.floor(circumference / fullTextWidth);
+        
+        repetitions = Math.max(4, Math.min(6, maxRepetitions));
+        if (repetitions % 2 !== 0) {
+          repetitions = Math.max(4, repetitions - 1);
+        }
+        
+        const totalTextWidth = repetitions * textWidth;
+        const totalGapWidth = repetitions * spacingWidth;
+        const totalRequired = totalTextWidth + totalGapWidth;
+        
+        if (totalRequired <= circumference) {
+          break;
+        }
+        
+        adjustedFontSize *= 0.9;
       }
-      
-      // Otherwise, reduce font size by 10%
-      adjustedFontSize *= 0.9;
     }
     
     // Update font with final adjusted size
@@ -172,7 +188,7 @@ export default function CircularText({
       // Add half the gap at the end of each instance
       currentAngle += gapAngle / 2;
     }
-  }, [text, radius, fontSize, opacity, rotation, mirrored, color, secondaryColor]);
+  }, [text, radius, fontSize, opacity, rotation, mirrored, color, secondaryColor, forcedRepetitions]);
 
   const size = (radius + fontSize) * 2;
 

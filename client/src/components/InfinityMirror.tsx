@@ -40,6 +40,32 @@ export default function InfinityMirror({
     { radius: 31, fontSize: 8, opacity: 0.2 },
   ];
 
+  // Calculate repetitions based on the largest (outermost) circle
+  const calculateRepetitions = () => {
+    if (!text) return 4;
+    
+    const largestCircle = circles[0];
+    const circumference = 2 * Math.PI * largestCircle.radius;
+    
+    // Rough estimate of text width (will be refined in CircularText)
+    const estimatedCharWidth = largestCircle.fontSize * 0.6;
+    const estimatedTextWidth = text.length * estimatedCharWidth;
+    const spacingWidth = estimatedCharWidth * 0.5;
+    const fullTextWidth = estimatedTextWidth + spacingWidth;
+    
+    const maxRepetitions = Math.floor(circumference / fullTextWidth);
+    let repetitions = Math.max(4, Math.min(6, maxRepetitions));
+    
+    // Force to even number
+    if (repetitions % 2 !== 0) {
+      repetitions = Math.max(4, repetitions - 1);
+    }
+    
+    return repetitions;
+  };
+
+  const repetitions = calculateRepetitions();
+
   return (
     <div className="relative w-full h-full min-h-[500px] flex items-center justify-center">
       {text ? (
@@ -54,6 +80,7 @@ export default function InfinityMirror({
             mirrored={index % 2 === 1}
             color={color}
             secondaryColor={secondaryColor}
+            repetitions={repetitions}
           />
         ))
       ) : (
