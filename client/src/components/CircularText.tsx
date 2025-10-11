@@ -63,8 +63,8 @@ export default function CircularText({
     // Calculate how many times we can fit the text around the circle
     const maxRepetitions = Math.floor(circumference / fullTextWidth);
     
-    // Force to even number between 4 and 6
-    let repetitions = Math.max(4, Math.min(6, maxRepetitions));
+    // Force to even number, minimum 4, maximum 12 for outer circles
+    let repetitions = Math.max(4, Math.min(12, maxRepetitions));
     if (repetitions % 2 !== 0) {
       repetitions = Math.max(4, repetitions - 1);
     }
