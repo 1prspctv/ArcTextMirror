@@ -2,10 +2,7 @@ import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
 import { Express } from "express";
 import session from "express-session";
-import { scrypt, randomBytes, timingSafeEqual } from "crypto";
-import { promisify } from "util";
 import { storage } from "./storage";
-import { User as SelectUser, insertUserSchema } from "@shared/schema";
 import { z } from "zod";
 
 // Login only requires username and password
@@ -14,31 +11,20 @@ const loginSchema = z.object({
   password: z.string().min(1, "Password is required"),
 });
 
+// Hardcoded credentials - can be overridden with environment variables
+const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
+
+// Simple user object for session
+interface SimpleUser {
+  id: number;
+  username: string;
+}
+
 declare global {
   namespace Express {
-    interface User extends SelectUser {}
+    interface User extends SimpleUser {}
   }
-}
-
-const scryptAsync = promisify(scrypt);
-
-async function hashPassword(password: string) {
-  const salt = randomBytes(16).toString("hex");
-  const buf = (await scryptAsync(password, salt, 64)) as Buffer;
-  return `${buf.toString("hex")}.${salt}`;
-}
-
-async function comparePasswords(supplied: string, stored: string) {
-  const [hashed, salt] = stored.split(".");
-  const hashedBuf = Buffer.from(hashed, "hex");
-  const suppliedBuf = (await scryptAsync(supplied, salt, 64)) as Buffer;
-  return timingSafeEqual(hashedBuf, suppliedBuf);
-}
-
-// Sanitize user object to exclude password
-function sanitizeUser(user: SelectUser): Omit<SelectUser, 'password'> {
-  const { password, ...sanitized } = user;
-  return sanitized;
 }
 
 export function setupAuth(app: Express) {
@@ -66,59 +52,34 @@ export function setupAuth(app: Express) {
 
   passport.use(
     new LocalStrategy(async (username, password, done) => {
-      const user = await storage.getUserByUsername(username);
-      if (!user || !(await comparePasswords(password, user.password))) {
-        return done(null, false);
-      } else {
+      // Check against hardcoded credentials
+      if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+        const user: SimpleUser = { id: 1, username: ADMIN_USERNAME };
         return done(null, user);
       }
+      return done(null, false);
     }),
   );
 
   passport.serializeUser((user, done) => done(null, user.id));
   passport.deserializeUser(async (id: number, done) => {
-    const user = await storage.getUser(id);
+    // Return the hardcoded user
+    const user: SimpleUser = { id: 1, username: ADMIN_USERNAME };
     done(null, user);
-  });
-
-  app.post("/api/register", async (req, res, next) => {
-    try {
-      // Validate request body
-      const validatedData = insertUserSchema.parse(req.body);
-      
-      const existingUser = await storage.getUserByUsername(validatedData.username);
-      if (existingUser) {
-        return res.status(400).send("Username already exists");
-      }
-
-      const user = await storage.createUser({
-        ...validatedData,
-        password: await hashPassword(validatedData.password),
-      });
-
-      req.login(user, (err) => {
-        if (err) return next(err);
-        // Return sanitized user without password
-        res.status(201).json(sanitizeUser(user));
-      });
-    } catch (error) {
-      return res.status(400).send("Invalid request data");
-    }
   });
 
   app.post("/api/login", (req, res, next) => {
     try {
-      // Validate request body - login only needs username/password
+      // Validate request body
       const validatedData = loginSchema.parse(req.body);
       
-      passport.authenticate("local", (err: any, user: SelectUser | false) => {
+      passport.authenticate("local", (err: any, user: SimpleUser | false) => {
         if (err) return next(err);
         if (!user) return res.status(401).send("Invalid credentials");
         
         req.login(user, (err) => {
           if (err) return next(err);
-          // Return sanitized user without password
-          res.status(200).json(sanitizeUser(user));
+          res.status(200).json(user);
         });
       })(req, res, next);
     } catch (error) {
@@ -135,7 +96,6 @@ export function setupAuth(app: Express) {
 
   app.get("/api/user", (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
-    // Return sanitized user without password
-    res.json(sanitizeUser(req.user as SelectUser));
+    res.json(req.user);
   });
 }
