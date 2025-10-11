@@ -8,6 +8,7 @@ export default function Display() {
   const [animate, setAnimate] = useState(true);
   const [animationSpeed, setAnimationSpeed] = useState(0.3);
   const [color, setColor] = useState('#1434CB');
+  const [secondaryColor, setSecondaryColor] = useState('#FFFFFF');
 
   useEffect(() => {
     // Listen for updates from the main window
@@ -17,6 +18,7 @@ export default function Display() {
         setAnimate(event.data.animate);
         setAnimationSpeed(event.data.animationSpeed);
         setColor(event.data.color);
+        setSecondaryColor(event.data.secondaryColor);
       }
     };
 
@@ -37,6 +39,7 @@ export default function Display() {
         animate={animate} 
         animationSpeed={animationSpeed}
         color={color}
+        secondaryColor={secondaryColor}
       />
     </div>
   );

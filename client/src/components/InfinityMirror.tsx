@@ -6,13 +6,15 @@ interface InfinityMirrorProps {
   animate?: boolean;
   animationSpeed?: number;
   color?: string;
+  secondaryColor?: string;
 }
 
 export default function InfinityMirror({ 
   text, 
   animate = false, 
   animationSpeed = 1,
-  color = '#1434CB'
+  color = '#1434CB',
+  secondaryColor = '#FFFFFF'
 }: InfinityMirrorProps) {
   const [rotation, setRotation] = useState(0);
 
@@ -49,6 +51,7 @@ export default function InfinityMirror({
             rotation={rotation}
             mirrored={index % 2 === 1}
             color={color}
+            secondaryColor={secondaryColor}
           />
         ))
       ) : (

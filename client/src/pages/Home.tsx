@@ -10,6 +10,7 @@ export default function Home() {
   const [animate, setAnimate] = useState(true);
   const [animationSpeed, setAnimationSpeed] = useState(0.3);
   const [color, setColor] = useState('#1434CB');
+  const [secondaryColor, setSecondaryColor] = useState('#FFFFFF');
   const displayWindowRef = useRef<Window | null>(null);
 
   // Send updates to display window whenever state changes
@@ -20,10 +21,11 @@ export default function Home() {
         text,
         animate,
         animationSpeed,
-        color
+        color,
+        secondaryColor
       }, '*');
     }
-  }, [text, animate, animationSpeed, color]);
+  }, [text, animate, animationSpeed, color, secondaryColor]);
 
   // Listen for state requests from display window
   useEffect(() => {
@@ -34,14 +36,15 @@ export default function Home() {
           text,
           animate,
           animationSpeed,
-          color
+          color,
+          secondaryColor
         }, '*');
       }
     };
 
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
-  }, [text, animate, animationSpeed, color]);
+  }, [text, animate, animationSpeed, color, secondaryColor]);
 
   const openDisplayWindow = () => {
     const displayWindow = window.open('/display', '_blank', 'width=1920,height=1080');
@@ -81,6 +84,8 @@ export default function Home() {
             onAnimationSpeedChange={setAnimationSpeed}
             color={color}
             onColorChange={setColor}
+            secondaryColor={secondaryColor}
+            onSecondaryColorChange={setSecondaryColor}
           />
         </aside>
 
@@ -91,6 +96,7 @@ export default function Home() {
               animate={animate} 
               animationSpeed={animationSpeed}
               color={color}
+              secondaryColor={secondaryColor}
             />
           </div>
         </main>

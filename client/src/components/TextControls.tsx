@@ -14,6 +14,8 @@ interface TextControlsProps {
   onAnimationSpeedChange: (speed: number) => void;
   color: string;
   onColorChange: (color: string) => void;
+  secondaryColor: string;
+  onSecondaryColorChange: (color: string) => void;
 }
 
 const presetColors = [
@@ -38,7 +40,9 @@ export default function TextControls({
   animationSpeed,
   onAnimationSpeedChange,
   color,
-  onColorChange
+  onColorChange,
+  secondaryColor,
+  onSecondaryColorChange
 }: TextControlsProps) {
   return (
     <div className="w-full max-w-md space-y-6 p-6 rounded-xl border border-white/10 bg-white/5 backdrop-blur-md">
@@ -79,7 +83,7 @@ export default function TextControls({
       <div className="space-y-3">
         <div className="flex items-center gap-2">
           <Palette className="h-4 w-4 text-muted-foreground" />
-          <Label className="text-sm font-medium">Text Color</Label>
+          <Label className="text-sm font-medium">Primary Color</Label>
         </div>
         <div className="grid grid-cols-4 gap-2">
           {presetColors.map((preset) => (
@@ -92,6 +96,31 @@ export default function TextControls({
               title={preset.name}
             >
               {color === preset.value && (
+                <div className="w-full h-full flex items-center justify-center">
+                  <div className="w-3 h-3 rounded-full bg-background border-2 border-foreground" />
+                </div>
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <div className="flex items-center gap-2">
+          <Palette className="h-4 w-4 text-muted-foreground" />
+          <Label className="text-sm font-medium">Secondary Color</Label>
+        </div>
+        <div className="grid grid-cols-4 gap-2">
+          {presetColors.map((preset) => (
+            <button
+              key={preset.name}
+              data-testid={`button-secondary-color-${preset.name.toLowerCase().replace(' ', '-')}`}
+              onClick={() => onSecondaryColorChange(preset.value)}
+              className="h-10 rounded-md border border-white/20 hover-elevate active-elevate-2 transition-all"
+              style={{ backgroundColor: preset.value }}
+              title={preset.name}
+            >
+              {secondaryColor === preset.value && (
                 <div className="w-full h-full flex items-center justify-center">
                   <div className="w-3 h-3 rounded-full bg-background border-2 border-foreground" />
                 </div>

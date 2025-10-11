@@ -8,6 +8,7 @@ interface CircularTextProps {
   rotation?: number;
   mirrored?: boolean;
   color?: string;
+  secondaryColor?: string;
 }
 
 export default function CircularText({ 
@@ -17,7 +18,8 @@ export default function CircularText({
   opacity, 
   rotation = 0, 
   mirrored = false,
-  color = '#1434CB'
+  color = '#1434CB',
+  secondaryColor = '#FFFFFF'
 }: CircularTextProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -59,8 +61,11 @@ export default function CircularText({
     // Calculate how many times we can fit the text around the circle
     const maxRepetitions = Math.floor(circumference / fullTextWidth);
     
-    // Clamp between 1 and 6 repetitions
-    const repetitions = Math.max(1, Math.min(6, maxRepetitions));
+    // Force to even number between 2 and 6
+    let repetitions = Math.max(2, Math.min(6, maxRepetitions));
+    if (repetitions % 2 !== 0) {
+      repetitions = Math.max(2, repetitions - 1);
+    }
     
     // Measure each character's width for proper spacing
     const charWidths: number[] = [];
@@ -101,6 +106,10 @@ export default function CircularText({
       const gapAngle = gapWidth / circumference * Math.PI * 2;
       currentAngle += gapAngle / 2;
       
+      // Alternate colors between repetitions
+      const currentColor = rep % 2 === 0 ? color : secondaryColor;
+      ctx.fillStyle = currentColor;
+      
       // Render each character in this instance
       for (let i = 0; i < text.length; i++) {
         const char = text[i];
@@ -135,7 +144,7 @@ export default function CircularText({
       // Add half the gap at the end of each instance
       currentAngle += gapAngle / 2;
     }
-  }, [text, radius, fontSize, opacity, rotation, mirrored, color]);
+  }, [text, radius, fontSize, opacity, rotation, mirrored, color, secondaryColor]);
 
   const size = (radius + fontSize) * 2;
 
