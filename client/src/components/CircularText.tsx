@@ -46,28 +46,54 @@ export default function CircularText({
 
     if (!text) return;
 
-    // Set font first to measure text accurately
-    ctx.font = `600 ${fontSize}px 'Open Sans', sans-serif`;
+    // Start with the desired font size
+    let adjustedFontSize = fontSize;
+    let textWidth = 0;
+    let repetitions = 4;
+    let spacingWidth = 0;
     
-    // Measure the actual width of the text with proper kerning
-    const textMetrics = ctx.measureText(text);
-    const textWidth = textMetrics.width;
-    
-    // Calculate circumference and spacing
+    // Calculate circumference
     const circumference = 2 * Math.PI * radius;
-    // Space between repetitions - smaller gap (about half a character width)
-    const avgCharWidth = textWidth / text.length;
-    const spacingWidth = avgCharWidth * 0.5;
-    const fullTextWidth = textWidth + spacingWidth;
     
-    // Calculate how many times we can fit the text around the circle
-    const maxRepetitions = Math.floor(circumference / fullTextWidth);
-    
-    // Force to even number between 4 and 6
-    let repetitions = Math.max(4, Math.min(6, maxRepetitions));
-    if (repetitions % 2 !== 0) {
-      repetitions = Math.max(4, repetitions - 1);
+    // Iteratively reduce font size if text would overlap
+    for (let attempt = 0; attempt < 10; attempt++) {
+      // Set font to measure text accurately
+      ctx.font = `600 ${adjustedFontSize}px 'Open Sans', sans-serif`;
+      
+      // Measure the actual width of the text with proper kerning
+      const textMetrics = ctx.measureText(text);
+      textWidth = textMetrics.width;
+      
+      // Space between repetitions - smaller gap (about half a character width)
+      const avgCharWidth = textWidth / text.length;
+      spacingWidth = avgCharWidth * 0.5;
+      const fullTextWidth = textWidth + spacingWidth;
+      
+      // Calculate how many times we can fit the text around the circle
+      const maxRepetitions = Math.floor(circumference / fullTextWidth);
+      
+      // Force to even number between 4 and 6
+      repetitions = Math.max(4, Math.min(6, maxRepetitions));
+      if (repetitions % 2 !== 0) {
+        repetitions = Math.max(4, repetitions - 1);
+      }
+      
+      // Check if text fits without overlap
+      const totalTextWidth = repetitions * textWidth;
+      const totalGapWidth = repetitions * spacingWidth;
+      const totalRequired = totalTextWidth + totalGapWidth;
+      
+      // If it fits, we're done
+      if (totalRequired <= circumference) {
+        break;
+      }
+      
+      // Otherwise, reduce font size by 10%
+      adjustedFontSize *= 0.9;
     }
+    
+    // Update font with final adjusted size
+    ctx.font = `600 ${adjustedFontSize}px 'Open Sans', sans-serif`;
     
     // Measure each character's width for proper spacing
     const charWidths: number[] = [];
@@ -76,8 +102,8 @@ export default function CircularText({
       charWidths.push(charWidth);
     }
     
-    // Add letter spacing
-    const letterSpacing = fontSize * 0.05;
+    // Add letter spacing based on adjusted font size
+    const letterSpacing = adjustedFontSize * 0.05;
     
     // Calculate total text width with letter spacing
     let singleTextWidth = 0;
