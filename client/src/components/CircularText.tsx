@@ -91,9 +91,10 @@ export default function CircularText({
         
         const maxRepetitions = Math.floor(circumference / fullTextWidth);
         
-        repetitions = Math.max(4, Math.min(6, maxRepetitions));
+        // Start with at least 4, no upper limit
+        repetitions = Math.max(4, maxRepetitions);
         if (repetitions % 2 !== 0) {
-          repetitions = Math.max(4, repetitions - 1);
+          repetitions = repetitions + 1; // Round up to keep even
         }
         
         const totalTextWidth = repetitions * textWidth;

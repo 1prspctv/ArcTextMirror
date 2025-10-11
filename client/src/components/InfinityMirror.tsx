@@ -53,12 +53,24 @@ export default function InfinityMirror({
     const spacingWidth = estimatedCharWidth * 0.5;
     const fullTextWidth = estimatedTextWidth + spacingWidth;
     
+    // Calculate how many times text fits, aiming to fill the circle
     const maxRepetitions = Math.floor(circumference / fullTextWidth);
-    let repetitions = Math.max(4, Math.min(6, maxRepetitions));
     
-    // Force to even number
+    // Start with at least 4, no upper limit
+    let repetitions = Math.max(4, maxRepetitions);
+    
+    // Force to even number for alternating colors
     if (repetitions % 2 !== 0) {
-      repetitions = Math.max(4, repetitions - 1);
+      repetitions = repetitions + 1; // Round up to next even number
+    }
+    
+    // For very short strings, ensure we fill the circle by adding more instances
+    const totalCoverage = repetitions * fullTextWidth;
+    const coverageRatio = totalCoverage / circumference;
+    
+    // If coverage is less than 85%, add more instances
+    if (coverageRatio < 0.85 && repetitions < 20) {
+      repetitions += 2; // Add 2 to keep it even
     }
     
     return repetitions;
