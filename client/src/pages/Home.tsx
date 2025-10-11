@@ -1,13 +1,54 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import InfinityMirror from '@/components/InfinityMirror';
 import TextControls from '@/components/TextControls';
 import ThemeToggle from '@/components/ThemeToggle';
+import { Button } from '@/components/ui/button';
+import { Monitor } from 'lucide-react';
 
 export default function Home() {
   const [text, setText] = useState('Infinity Mirror');
   const [animate, setAnimate] = useState(true);
   const [animationSpeed, setAnimationSpeed] = useState(0.3);
   const [color, setColor] = useState('#1434CB');
+  const displayWindowRef = useRef<Window | null>(null);
+
+  // Send updates to display window whenever state changes
+  useEffect(() => {
+    if (displayWindowRef.current && !displayWindowRef.current.closed) {
+      displayWindowRef.current.postMessage({
+        type: 'UPDATE_DISPLAY',
+        text,
+        animate,
+        animationSpeed,
+        color
+      }, '*');
+    }
+  }, [text, animate, animationSpeed, color]);
+
+  // Listen for state requests from display window
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      if (event.data.type === 'REQUEST_STATE' && displayWindowRef.current) {
+        displayWindowRef.current.postMessage({
+          type: 'UPDATE_DISPLAY',
+          text,
+          animate,
+          animationSpeed,
+          color
+        }, '*');
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, [text, animate, animationSpeed, color]);
+
+  const openDisplayWindow = () => {
+    const displayWindow = window.open('/display', '_blank', 'width=1920,height=1080');
+    if (displayWindow) {
+      displayWindowRef.current = displayWindow;
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -15,7 +56,18 @@ export default function Home() {
         <h1 className="text-xl font-semibold" data-testid="text-app-title">
           Infinity Mirror Text
         </h1>
-        <ThemeToggle />
+        <div className="flex items-center gap-3">
+          <Button 
+            onClick={openDisplayWindow}
+            variant="outline"
+            size="sm"
+            data-testid="button-open-display"
+          >
+            <Monitor className="w-4 h-4 mr-2" />
+            Open Display Window
+          </Button>
+          <ThemeToggle />
+        </div>
       </header>
 
       <div className="flex-1 flex flex-col lg:flex-row">
