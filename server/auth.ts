@@ -12,8 +12,8 @@ const loginSchema = z.object({
 });
 
 // Hardcoded credentials - can be overridden with environment variables
-const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
+const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "Visa";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "Visa2025";
 
 // Simple user object for session
 interface SimpleUser {
