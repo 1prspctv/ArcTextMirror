@@ -3,7 +3,9 @@ import InfinityMirror from '@/components/InfinityMirror';
 import TextControls from '@/components/TextControls';
 import ThemeToggle from '@/components/ThemeToggle';
 import { Button } from '@/components/ui/button';
-import { Monitor } from 'lucide-react';
+import { Monitor, LogOut } from 'lucide-react';
+import { useAuth } from '@/hooks/use-auth';
+import { useLocation } from 'wouter';
 
 export default function Home() {
   const [text, setText] = useState('Infinity Mirror');
@@ -12,6 +14,16 @@ export default function Home() {
   const [color, setColor] = useState('#1434CB');
   const [secondaryColor, setSecondaryColor] = useState('#FFFFFF');
   const displayWindowRef = useRef<Window | null>(null);
+  const { logoutMutation, user } = useAuth();
+  const [, setLocation] = useLocation();
+
+  const handleLogout = () => {
+    logoutMutation.mutate(undefined, {
+      onSuccess: () => {
+        setLocation('/auth');
+      }
+    });
+  };
 
   // Send updates to display window whenever state changes
   useEffect(() => {
@@ -56,9 +68,16 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <header className="w-full border-b border-border p-4 flex items-center justify-between">
-        <h1 className="text-xl font-semibold" data-testid="text-app-title">
-          Infinity Mirror Text
-        </h1>
+        <div className="flex items-center gap-3">
+          <h1 className="text-xl font-semibold" data-testid="text-app-title">
+            Infinity Mirror Text
+          </h1>
+          {user && (
+            <span className="text-sm text-muted-foreground" data-testid="text-username">
+              @{user.username}
+            </span>
+          )}
+        </div>
         <div className="flex items-center gap-3">
           <Button 
             onClick={openDisplayWindow}
@@ -70,6 +89,15 @@ export default function Home() {
             Open Display Window
           </Button>
           <ThemeToggle />
+          <Button
+            onClick={handleLogout}
+            variant="ghost"
+            size="sm"
+            data-testid="button-logout"
+          >
+            <LogOut className="w-4 h-4 mr-2" />
+            Logout
+          </Button>
         </div>
       </header>
 
