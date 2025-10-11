@@ -32,6 +32,8 @@ export default function InfinityMirror({
     { radius: 125, fontSize: 30, opacity: 0.7 },
     { radius: 95, fontSize: 23, opacity: 0.55 },
     { radius: 70, fontSize: 17, opacity: 0.4 },
+    { radius: 50, fontSize: 13, opacity: 0.3 },
+    { radius: 35, fontSize: 10, opacity: 0.2 },
   ];
 
   return (
